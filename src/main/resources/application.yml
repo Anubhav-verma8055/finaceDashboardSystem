@@ -1,0 +1,93 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: finance-dashboard
+
+  datasource:
+    url: jdbc:h2:mem:financedb;MODE=MYSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+      org:
+        hibernate:
+          envers:
+            audit_table_suffix: _AUD
+            revision_field_name: rev
+            revision_type_field_name: revtype
+            store_data_at_delete: true
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  cache:
+    type: caffeine
+
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 8
+        queue-capacity: 100
+      thread-name-prefix: finance-async-
+
+# ✅ JWT CONFIG (CRITICAL FIX)
+app:
+  jwt:
+    secret-base64: c2VjdXJlLXNlY3JldC1rZXktZm9yLWp3dC1zaWduaW5nLTEyMzQ1Njc4OTA=
+    issuer: finance-dashboard
+    ttl-minutes: 60
+
+# ✅ LOGGING (with requestId support)
+logging:
+  level:
+    root: INFO
+    com.example.financedashboard: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
+
+# ✅ ACTUATOR (for monitoring)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# ✅ OPENAPI / SWAGGER
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    display-request-duration: true
+  api-docs:
+    path: /v3/api-docs
+
+# ✅ CUSTOM APP SETTINGS (optional future use)
+app-config:
+  dashboard:
+    default-currency: INR
+    cache-warmup-enabled: true
